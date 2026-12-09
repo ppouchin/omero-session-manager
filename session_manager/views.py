@@ -11,7 +11,7 @@ from omero.gateway import BlitzGateway, ExperimenterWrapper
 from typing import Any, Callable
 
 from .time_helpers import minutes_to_millis, timeout_update_millis
-from .session_helpers import SessionManager, sort_sessions, clean_description
+from .session_helpers import SessionManager, clean_description
 
 
 class BadRequest(Exception):
@@ -79,10 +79,7 @@ def index(request: HttpRequest, conn: BlitzGateway, **kwargs) -> HttpResponse:
 def api_sessions_list(request: HttpRequest, conn: BlitzGateway, **kwargs) -> JsonResponse:
     """Return a list of open sessions for the current user."""
     session_manager = SessionManager(conn.c)
-    sessions = session_manager.sessions
-    sessions = sort_sessions(sessions, key="started", descending=True)
-    rows = [s.to_row(conn.c) for s in sessions]
-    return _json({"ok": True, "sessions": rows})
+    return _json({"ok": True, "sessions": session_manager.rows})
 
 
 @login_required()
@@ -133,7 +130,6 @@ def api_session_timeouts(request: HttpRequest, session_id: str | int, conn: Blit
     session = session_manager.find_session(int(session_id))
     if session is None:
         return _json({"ok": False, "error": "Session not found"}, 404)
-
     session.set_timeouts(session_manager.client, time_to_live, time_to_idle)
     return _json({"ok": True, "id": int(session_id)})
 
@@ -153,11 +149,10 @@ def api_session_create(request: HttpRequest, conn: BlitzGateway, **kwargs) -> Js
 
     session_manager = SessionManager(conn.c)
     group = conn.getEventContext().groupName
-    # createUserSession needs the "has password" flag. setSecurityPassword
-    # accepts the UUID of a live session as credentials, so no password is needed.
-    conn.c.sf.setSecurityPassword(conn.c.getSessionId())
-    # 0 lets the server apply its default timeouts.
-    session = session_manager.create_session(time_to_live, time_to_idle, group, description)
+    try:
+        session = session_manager.create_session(time_to_live, time_to_idle, group, description)
+    except Exception as exc:
+        return _json({"ok": False, "error": _error_text(exc)}, 500)
     return _json({"ok": True, "id": session.id, "description": description})
 
 
@@ -173,19 +168,14 @@ def api_sessions_delete(request: HttpRequest, conn: BlitzGateway, **kwargs) -> J
         raise BadRequest("'ids' must be a non-empty list of session ids")
 
     session_manager = SessionManager(conn.c)
-    found_sessions = session_manager.find_sessions(session_ids)
+    closed, raw_errors = session_manager.close_sessions_by_ids(session_ids)
 
-    closed, errors = [], []
-    for session_id in session_ids:
-        session = found_sessions.get(session_id)
-        if session is None:
-            errors.append({"id": session_id, "error": "Session not found"})
-        elif session.is_current(conn.c):
-            errors.append({"id": session.id, "error": "Cannot remove the current session"})
-        else:
-            try:
-                session_manager.close_session(session)
-                closed.append(session.id)
-            except Exception as exc:
-                errors.append({"id": session_id, "error": _error_text(exc)})
+    errors = [
+        {
+            "id": sid,
+            "error": _error_text(err) if isinstance(err, BaseException) else err,
+        }
+        for sid, err in raw_errors
+    ]
+    
     return _json({"ok": not errors, "closed": closed, "errors": errors})

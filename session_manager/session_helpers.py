@@ -147,14 +147,22 @@ class SessionManager:
 
     @property
     def sessions(self) -> list[Session]:
-        """Return a list of Session objects for the current client."""
-        return [Session(s) for s in self.session_service.getMyOpenSessions()]
+        """Return a list of Session objects for the current client, sorted by start time."""
+        return sort_sessions([Session(s) for s in self.session_service.getMyOpenSessions()])
+
+    @property
+    def rows(self) -> dict[str, Any]:
+        """Return a list of session rows for the current client."""
+        return [s.to_row(self.client) for s in self.sessions]
 
     def create_session(self, time_to_live: int = 0, time_to_idle: int = 0, group: str | None = None, description: str | None = None) -> Session:
-        """Create a new session for the current client, optionally with timeouts, group, and description."""
+        """Create a new session for the current client, optionally with timeouts, group, and description.
+        If time_to_live or time_to_idle is 0, the server will apply its default timeouts.
+        If group is None, the current group will be used.
+        If description is None or empty, no description will be set."""
+        # createUserSession needs the "has password" flag. setSecurityPassword
         # The server accepts the UUID of a live session as credentials, so no password is needed.
         self.client.sf.setSecurityPassword(self.client.getSessionId())
-        # 0 lets the server apply its default timeouts.
         session = Session(self.session_service.createUserSession(time_to_live, time_to_idle, group))
         if description:
             session.set_description(self.session_service, description)
@@ -163,6 +171,26 @@ class SessionManager:
     def close_session(self, session: Session) -> None:
         """Close the given session."""
         self.session_service.closeSession(session.raw)
+
+    def close_sessions_by_ids(self, session_ids: list[int]) -> tuple[list[int], list[tuple[int, str | Exception]]]:
+        """Close sessions matching the given IDs. Return (closed_ids, errors)."""
+        found_sessions = self.find_sessions(session_ids)
+        closed: list[int] = []
+        errors: list[tuple[int, str | Exception]] = []
+
+        for session_id in session_ids:
+            session = found_sessions.get(session_id)
+            if session is None:
+                errors.append((session_id, "Session not found"))
+            elif session.is_current(self.client):
+                errors.append((session.id, "Cannot remove the current session"))
+            else:
+                try:
+                    self.close_session(session)
+                    closed.append(session.id)
+                except Exception as exc:
+                    errors.append((session_id, exc))
+        return closed, errors
 
     def find_session(self, session_id: int | None = None) -> Session | None:
         """Return the Session object with the given numeric id, or None. If session_id is None, return the current session."""
