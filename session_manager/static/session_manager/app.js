@@ -241,12 +241,36 @@ function removeSelected() {
 const createDialog = document.getElementById("create-dialog");
 const createForm = document.getElementById("create-form");
 const createError = document.getElementById("create-error");
+const createGroup = document.getElementById("create-group");
+
+function loadGroups() {
+    return fetch("api/groups/", { credentials: "same-origin" })
+        .then((rsp) => rsp.json())
+        .then((data) => {
+            if (!data.ok) {
+                throw new Error(data.error || "Could not load groups");
+            }
+            createGroup.innerHTML = "";
+            data.groups.forEach((name) => {
+                const opt = document.createElement("option");
+                opt.value = name;
+                opt.textContent = name;
+                if (name === data.current) {
+                    opt.selected = true;
+                }
+                createGroup.appendChild(opt);
+            });
+        });
+}
 
 function openCreateDialog() {
     createForm.reset();
     createError.textContent = "";
     createDialog.showModal();
     document.getElementById("create-description").focus();
+    loadGroups().catch((err) => {
+        createError.textContent = err.message;
+    });
 }
 
 function closeCreateDialog() {
@@ -258,6 +282,7 @@ function createSession(event) {
     event.preventDefault();
     const submit = document.getElementById("create-submit");
     const payload = {
+        group: createGroup.value,
         description: document.getElementById("create-description").value,
         timeToLiveMinutes: document.getElementById("create-ttl").value,
         timeToIdleMinutes: document.getElementById("create-idle").value

@@ -76,6 +76,16 @@ def index(request: HttpRequest, conn: BlitzGateway, **kwargs) -> HttpResponse:
 @login_required()
 @require_GET
 @_guard
+def api_groups_list(request: HttpRequest, conn: BlitzGateway, **kwargs) -> JsonResponse:
+    """Return a list of groups for the current user."""
+    groups = [g.name for g in conn.getGroupsMemberOf() if g.id > 2]
+    current = conn.getEventContext().groupName
+    return _json({"ok": True, "groups": groups, "current": current})
+
+
+@login_required()
+@require_GET
+@_guard
 def api_sessions_list(request: HttpRequest, conn: BlitzGateway, **kwargs) -> JsonResponse:
     """Return a list of open sessions for the current user."""
     session_manager = SessionManager(conn.c)
@@ -144,11 +154,16 @@ def api_session_create(request: HttpRequest, conn: BlitzGateway, **kwargs) -> Js
         description = clean_description(data.get("description", ""))
         time_to_live = minutes_to_millis(data.get("timeToLiveMinutes"))
         time_to_idle = minutes_to_millis(data.get("timeToIdleMinutes"))
+        group = data.get("group") or None
+        if not isinstance(group, str) and group is not None:
+            raise BadRequest("Group must be a string or null")
     except ValueError as exc:
         raise BadRequest(str(exc))
+    allowed_groups = {g.name for g in conn.getGroupsMemberOf() if g.id > 2}
+    if group not in allowed_groups:
+        raise BadRequest(f"Invalid group: {group}")
 
     session_manager = SessionManager(conn.c)
-    group = conn.getEventContext().groupName
     try:
         session = session_manager.create_session(time_to_live, time_to_idle, group, description)
     except Exception as exc:
