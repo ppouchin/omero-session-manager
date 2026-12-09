@@ -166,20 +166,20 @@ def api_session_create(request: HttpRequest, conn: BlitzGateway, **kwargs) -> Js
 @_guard
 def api_sessions_delete(request: HttpRequest, conn: BlitzGateway, **kwargs) -> JsonResponse:
     """Close one or more sessions, except the current one."""
-    ids = _body(request).get("ids")
-    if not isinstance(ids, list) or not ids or not all(
-            isinstance(i, int) and not isinstance(i, bool) for i in ids
-    ):
+    session_ids = _body(request).get("ids")
+    if not isinstance(session_ids, list) \
+            or not session_ids \
+            or not all(isinstance(i, int) and not isinstance(i, bool) for i in session_ids):
         raise BadRequest("'ids' must be a non-empty list of session ids")
 
     session_manager = SessionManager(conn.c)
-    found_sessions = session_manager.find_sessions(ids)
+    found_sessions = session_manager.find_sessions(session_ids)
 
     closed, errors = [], []
-    for id in ids:
-        session = found_sessions.get(id)
+    for session_id in session_ids:
+        session = found_sessions.get(session_id)
         if session is None:
-            errors.append({"id": id, "error": "Session not found"})
+            errors.append({"id": session_id, "error": "Session not found"})
         elif session.is_current(conn.c):
             errors.append({"id": session.id, "error": "Cannot remove the current session"})
         else:
@@ -187,5 +187,5 @@ def api_sessions_delete(request: HttpRequest, conn: BlitzGateway, **kwargs) -> J
                 session_manager.close_session(session)
                 closed.append(session.id)
             except Exception as exc:
-                errors.append({"id": id, "error": _error_text(exc)})
+                errors.append({"id": session_id, "error": _error_text(exc)})
     return _json({"ok": not errors, "closed": closed, "errors": errors})

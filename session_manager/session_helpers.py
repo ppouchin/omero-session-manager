@@ -164,7 +164,7 @@ class SessionManager:
         """Close the given session."""
         self.session_service.closeSession(session.raw)
 
-    def find_session(self, session_id: int = None) -> Session | None:
+    def find_session(self, session_id: int | None = None) -> Session | None:
         """Return the Session object with the given numeric id, or None. If session_id is None, return the current session."""
         sessions = self.sessions
         if session_id is not None:
