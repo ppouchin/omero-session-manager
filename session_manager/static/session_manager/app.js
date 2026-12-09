@@ -36,6 +36,15 @@ function el(tag, props, children) {
     return node;
 }
 
+// A value line; buttons always go on their own line below it.
+function fieldLine(children) {
+    return el("div", { className: "field" }, children);
+}
+
+function actionLine(children) {
+    return el("div", { className: "actions" }, children);
+}
+
 // UUIDs are fetched only on demand and never kept in the DOM beyond the reveal timeout.
 function fetchUuid(id) {
     return post(`api/sessions/${id}/uuid/`).then((data) => {
@@ -77,17 +86,13 @@ function uuidCell(row) {
             .catch((err) => setStatus(err.message, true));
     });
 
-    return el("td", {}, [text, showBtn, " ", copyBtn]);
+    return el("td", {}, [fieldLine([text]), actionLine([showBtn, copyBtn])]);
 }
 
 function descriptionCell(row) {
     const td = el("td");
     const label = el("span", { textContent: row.description || "" });
     const editBtn = el("button", { type: "button", textContent: row.description ? "Edit" : "Add description" });
-
-    if (row.current) {
-        label.append(el("span", { className: "badge", textContent: "current" }));
-    }
 
     editBtn.addEventListener("click", () => {
         const input = el("input", {
@@ -115,11 +120,11 @@ function descriptionCell(row) {
             if (e.key === "Escape") { cancel.click(); }
         });
 
-        td.replaceChildren(input, " ", save, " ", cancel);
+        td.replaceChildren(fieldLine([input]), actionLine([save, cancel]));
         input.focus();
     });
 
-    td.append(label, " ", editBtn);
+    td.append(fieldLine([label]), actionLine([editBtn]));
     return td;
 }
 
@@ -168,34 +173,46 @@ function timeoutCell(row, field, payloadField) {
             if (e.key === "Escape") { cancel.click(); }
         });
 
-        td.replaceChildren(input, " min ", save, " ", cancel);
+        td.replaceChildren(fieldLine([input, " min"]), actionLine([save, cancel]));
         input.focus();
     });
 
-    td.append(formatDuration(row[field]), " ", editBtn);
+    td.append(fieldLine([formatDuration(row[field])]), actionLine([editBtn]));
     return td;
+}
+
+function endsOn(row) {
+    if (!row.started || !(row.timeToLive > 0)) {
+        return "n/a";
+    }
+    return new Date(row.started + row.timeToLive).toLocaleString();
 }
 
 function renderRows(rows) {
     selectAll.checked = false;
     updateRemoveButton();
     if (!rows.length) {
-        bodyEl.replaceChildren(el("tr", {}, [el("td", { colSpan: 8, textContent: "No open sessions." })]));
+        bodyEl.replaceChildren(el("tr", {}, [el("td", { colSpan: 9, textContent: "No open sessions." })]));
         return;
     }
     bodyEl.replaceChildren(...rows.map((row) => {
         const checkbox = el("input", { type: "checkbox", disabled: row.current });
         checkbox.dataset.id = row.id;
         checkbox.title = row.current ? "The current session cannot be removed" : "";
+        const selectCell = el("td", {}, [checkbox]);
+        if (row.current) {
+            selectCell.prepend(el("span", { className: "badge", textContent: "current" }));
+        }
         return el("tr", {}, [
-            el("td", {}, [checkbox]),
+            selectCell,
             descriptionCell(row),
             uuidCell(row),
             el("td", { textContent: row.group || "unknown", title: row.group ? "" : "The group could not be determined for this session" }),
+            el("td", { textContent: row.userAgent || "n/a" }),
             el("td", { textContent: row.started ? new Date(row.started).toLocaleString() : "n/a" }),
+            el("td", { textContent: endsOn(row) }),
             timeoutCell(row, "timeToLive", "timeToLiveMinutes"),
-            timeoutCell(row, "timeToIdle", "timeToIdleMinutes"),
-            el("td", { textContent: row.userAgent || "n/a" })
+            timeoutCell(row, "timeToIdle", "timeToIdleMinutes")
         ]);
     }));
 }

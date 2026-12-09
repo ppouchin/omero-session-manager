@@ -6,7 +6,7 @@ body {
 }
 
 .container {
-    max-width: 1000px;
+    max-width: 1300px;
     margin: 24px auto;
     padding: 0 16px;
 }
@@ -47,13 +47,30 @@ th, td {
 }
 
 .uuid {
+    display: inline-block;
+    width: 36ch;
     font-family: Consolas, monospace;
     margin-right: 6px;
+    vertical-align: middle;
+}
+
+.field {
+    margin-bottom: 4px;
+    white-space: nowrap;
+}
+
+.actions {
+    white-space: nowrap;
+}
+
+.actions button {
+    margin-right: 4px;
 }
 
 .badge {
-    display: inline-block;
-    margin-left: 6px;
+    display: block;
+    width: fit-content;
+    margin-bottom: 4px;
     padding: 1px 6px;
     border-radius: 8px;
     background: #d9e8fb;
