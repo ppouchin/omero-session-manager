@@ -151,7 +151,7 @@ class SessionManager:
         return sort_sessions([Session(s) for s in self.session_service.getMyOpenSessions()])
 
     @property
-    def rows(self) -> dict[str, Any]:
+    def rows(self) -> list[dict[str, Any]]:
         """Return a list of session rows for the current client."""
         return [s.to_row(self.client) for s in self.sessions]
 
