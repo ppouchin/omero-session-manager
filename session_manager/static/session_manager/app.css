@@ -94,3 +94,12 @@ th, td {
 
 .status.ok { color: #1b7f3b; }
 .status.error { color: #c0392b; }
+
+.warning {
+    margin: 0 0 12px;
+    padding: 8px 12px;
+    border: 1px solid #e0a800;
+    border-left-width: 4px;
+    border-radius: 4px;
+    background: #fff8e1;
+}
