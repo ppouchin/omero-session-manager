@@ -23,6 +23,11 @@
                 <button id="refresh" type="button">Refresh</button>
             </div>
             <div id="status" class="status" role="status"></div>
+            <p class="warning" role="note">
+                <strong>Warning:</strong> a session UUID gives full access to your account, like a login and
+                password combined. Never share it, paste it in public places, or store it unprotected.
+                Close sessions you no longer need.
+            </p>
 
             <table>
                 <thead>
@@ -30,14 +35,16 @@
                         <th><input type="checkbox" id="select-all" aria-label="Select all" /></th>
                         <th>Description</th>
                         <th>Session UUID</th>
-                        <th>Started (UTC)</th>
+                        <th>Group</th>
+                        <th>Client</th>
+                        <th>Started (Local Time)</th>
+                        <th>Ends on (Local Time)</th>
                         <th>Time to live</th>
                         <th>Idle timeout</th>
-                        <th>Client</th>
                     </tr>
                 </thead>
                 <tbody id="sessions-body">
-                    <tr><td colspan="7">Loading...</td></tr>
+                    <tr><td colspan="9">Loading...</td></tr>
                 </tbody>
             </table>
         </main>
@@ -45,6 +52,7 @@
         <dialog id="create-dialog">
             <form method="dialog" id="create-form" autocomplete="off">
                 <h2>New session</h2>
+                <p><label>Group<br /><select id="create-group"></select></label></p>
                 <p><label>Description (optional)<br /><input type="text" id="create-description" maxlength="100" /></label></p>
                 <p><label>Time to live, minutes (optional)<br /><input type="number" id="create-ttl" min="0" step="1" /></label></p>
                 <p><label>Idle timeout, minutes (optional)<br /><input type="number" id="create-idle" min="0" step="1" /></label></p>

@@ -6,7 +6,7 @@ body {
 }
 
 .container {
-    max-width: 1000px;
+    max-width: 1300px;
     margin: 24px auto;
     padding: 0 16px;
 }
@@ -47,13 +47,30 @@ th, td {
 }
 
 .uuid {
+    display: inline-block;
+    width: 36ch;
     font-family: Consolas, monospace;
     margin-right: 6px;
+    vertical-align: middle;
+}
+
+.field {
+    margin-bottom: 4px;
+    white-space: nowrap;
+}
+
+.actions {
+    white-space: nowrap;
+}
+
+.actions button {
+    margin-right: 4px;
 }
 
 .badge {
-    display: inline-block;
-    margin-left: 6px;
+    display: block;
+    width: fit-content;
+    margin-bottom: 4px;
     padding: 1px 6px;
     border-radius: 8px;
     background: #d9e8fb;
@@ -77,3 +94,12 @@ th, td {
 
 .status.ok { color: #1b7f3b; }
 .status.error { color: #c0392b; }
+
+.warning {
+    margin: 0 0 12px;
+    padding: 8px 12px;
+    border: 1px solid #e0a800;
+    border-left-width: 4px;
+    border-radius: 4px;
+    background: #fff8e1;
+}
