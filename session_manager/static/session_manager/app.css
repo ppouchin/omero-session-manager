@@ -12,7 +12,21 @@ body {
 }
 
 .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
     margin: 12px 0;
+}
+
+.sync-disclaimer {
+    flex: 1 1 380px;
+    margin: 0;
+    font-size: 13px;
+}
+
+.sync-disclaimer strong {
+    color: #c0392b;
 }
 
 button {
