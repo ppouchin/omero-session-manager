@@ -4,7 +4,7 @@
         {% load static %}
         <meta charset="utf-8" />
         <title>OMERO Session Manager</title>
-        <link rel="stylesheet" type="text/css" href="{% static 'session_manager/app.css' %}" />
+        <link href="{% static 'session_manager/app.css' %}" rel="stylesheet" type="text/css" />
         <script type="text/javascript">
             window.PARAMS = {
                 firstName: "{{ firstName|escapejs }}",
@@ -20,7 +20,7 @@
             <div class="toolbar">
                 <div>
                     <button id="create" type="button">New session</button>
-                    <button id="remove-selected" type="button" disabled>Remove selected</button>
+                    <button disabled id="remove-selected" type="button">Remove selected</button>
                     <button id="refresh" type="button">Refresh</button>
                 </div>
                 <p class="sync-disclaimer">
@@ -33,7 +33,7 @@
                     Please refresh after that initial waiting period to see the correct values.
                 </p>
             </div>
-            <div id="status" class="status" role="status"></div>
+            <div class="status" id="status" role="status"></div>
             <p class="warning" role="note">
                 <strong>Warning:</strong> a session UUID gives full access to your account, like a login and
                 password combined. Never share it, paste it in public places, or store it unprotected.
@@ -43,7 +43,7 @@
             <table>
                 <thead>
                     <tr>
-                        <th><input type="checkbox" id="select-all" aria-label="Select all" /></th>
+                        <th><input aria-label="Select all" id="select-all" type="checkbox" /></th>
                         <th>Description</th>
                         <th>Session UUID</th>
                         <th>Group</th>
@@ -63,7 +63,7 @@
         </main>
 
         <dialog id="create-dialog">
-            <form method="dialog" id="create-form" autocomplete="off">
+            <form autocomplete="off" id="create-form" method="dialog">
                 <h2>New session</h2>
                 <p>
                     <label>
@@ -74,26 +74,26 @@
                 <p>
                     <label>
                         Description (optional)<br />
-                        <input type="text" id="create-description" maxlength="100" />
+                        <input id="create-description" maxlength="100" type="text" />
                     </label>
                 </p>
                 <p>
                     <label>
                         Time to live (minutes, optional)<br />
-                        <input type="number" id="create-ttl" min="0" step="1" />
+                        <input id="create-ttl" min="0" step="1" type="number" />
                     </label>
                 </p>
                 <p>
                     <label>
                         Idle timeout (minutes, optional)<br />
-                        <input type="number" id="create-idle" min="0" step="1" />
+                        <input id="create-idle" min="0" step="1" type="number" />
                     </label>
                 </p>
                 <p class="hint">Leave empty or 0 to use the server default. The server may cap these values.</p>
-                <div id="create-error" class="status error"></div>
+                <div class="status error" id="create-error"></div>
                 <p>
-                    <button type="submit" id="create-submit">Create</button>
-                    <button type="button" id="create-cancel">Cancel</button>
+                    <button id="create-submit" type="submit">Create</button>
+                    <button id="create-cancel" type="button">Cancel</button>
                 </p>
             </form>
         </dialog>
@@ -101,8 +101,8 @@
             <h2>Session would expire immediately</h2>
             <p id="ttl-warning-text"></p>
             <p>
-                <button type="button" id="ttl-warning-confirm" class="danger">Implement anyway</button>
-                <button type="button" id="ttl-warning-cancel">Cancel</button>
+                <button class="danger" id="ttl-warning-confirm" type="button">Implement anyway</button>
+                <button id="ttl-warning-cancel" type="button">Cancel</button>
             </p>
         </dialog>
         <script src="{% static 'session_manager/app.js' %}"></script>
