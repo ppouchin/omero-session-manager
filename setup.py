@@ -7,7 +7,9 @@ init_text = (Path(__file__).parent / "session_manager" / "__init__.py").read_tex
     encoding="utf-8"
 )
 version_match = re.search(
-    r'^__version__\s*=\s*["\']([^"\']+)["\']', init_text, re.MULTILINE
+    r'^__version__\s*=\s*["\']([^"\']+)["\']',
+    init_text,
+    re.MULTILINE
 )
 if not version_match:
     raise RuntimeError("Unable to find __version__ in session_manager/__init__.py")
@@ -16,6 +18,29 @@ setup(
     name="omero-session-manager",
     version=version_match.group(1),
     description="OMERO web app to manage user sessions",
-    packages=find_packages(),
+    long_description=(Path(__file__).parent / "README.md").read_text(encoding="utf-8"),
+    long_description_content_type="text/x-rst",
+    author="Pierre Pouchin",
+    author_email="pierre.pouchin@uca.fr",
+    license="GPLv2+",
+    license_files=["LICENSE"],
+    packages=find_packages(exclude=["tests", "tests.*"]),
+    include_package_data=True,
+    package_data={
+        "session_manager": ["static/session_manager/*", "templates/session_manager/*"],
+    },
+    python_requires=">=3.10",
+    install_requires=["omero-web>=5.28"],
     keywords=["omero", "session", "webapp"],
+    classifiers=[
+        "Development Status :: 4 - Beta",
+        "Framework :: Django",
+        "Intended Audience :: Developers",
+        "Intended Audience :: Science/Research",
+        "Intended Audience :: System Administrators",
+        "License :: OSI Approved :: GNU Lesser General Public License v2 or later (LGPLv2+)",
+        "Programming Language :: Python :: 3",
+        "Programming Language :: JavaScript",
+        "Topic :: Scientific/Engineering :: Bio-Informatics",
+    ],
 )
