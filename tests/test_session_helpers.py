@@ -114,10 +114,15 @@ class SessionHelpersTest(unittest.TestCase):
         no_group.details = SimpleNamespace(group=None)
         self.assertEqual(Session(no_group).group_name, "")
 
-    def test_get_description_error_returns_empty(self):
+    def test_get_description_error_propagates(self):
         client = FakeClient()
-        client.service.getInput = lambda uuid, key: (_ for _ in ()).throw(RuntimeError("boom"))
-        self.assertEqual(Session(FakeSession(1, "a")).get_description(client.service), "")
+
+        def fail(uuid, key):
+            raise RuntimeError("boom")
+
+        client.service.getInput = fail
+        with self.assertRaises(RuntimeError):
+            Session(FakeSession(1, "a")).get_description(client.service)
 
     def test_set_description(self):
         client = FakeClient()
@@ -126,7 +131,7 @@ class SessionHelpersTest(unittest.TestCase):
         session.set_description(client.service, "")
         (uuid, key, value), (_, _, removed) = client.service.set_input_calls
         self.assertEqual((uuid, key, value.val), ("abc", Session.DESCRIPTION_KEY, "hello"))
-        self.assertIsNone(removed)  # empty description removes the key
+        self.assertEqual(removed.val, "")  # empty description clears the description
 
     def test_set_timeouts_only_sets_given_values(self):
         client = FakeClient()
