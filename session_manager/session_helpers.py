@@ -1,7 +1,6 @@
 from omero.api import ISessionPrx
 from omero.clients import BaseClient
 from omero.cmd import UpdateSessionTimeoutRequest
-from omero.api import ISessionPrx
 from omero.model import SessionI
 from omero.rtypes import rlong, rstring
 
@@ -78,28 +77,19 @@ class Session:
 
     def get_description(self, service: ISessionPrx) -> str:
         """Return the description of this session, or an empty string."""
-        try:
-            value = self._unwrap(service.getInput(self.uuid, Session.DESCRIPTION_KEY))
-        except Exception:
-            return ""
+        value = self._unwrap(service.getInput(self.uuid, Session.DESCRIPTION_KEY))
         return str(value) if value is not None else ""
 
-    def set_description(self, service: ISessionPrx, description: str) -> None:
+    def set_description(self, service: ISessionPrx, description: str | None) -> None:
         """Set the description of this session, or remove it if empty."""
-        # A null value removes the key.
-        service.setInput(self.uuid, Session.DESCRIPTION_KEY, rstring(description) if description else None)
+        # A null value should remove the key, but cannot be passed, even with None.
+        # Instead, the string is empty to remove the description.
+        service.setInput(self.uuid, Session.DESCRIPTION_KEY, rstring(description))
 
     def set_timeouts(self, client: BaseClient, time_to_live: int | None, time_to_idle: int | None) -> None:
         """Update the timeToLive and/or timeToIdle of this session."""
-
-        request = UpdateSessionTimeoutRequest()
-        if time_to_live is not None:
-            request.timeToLive = rlong(time_to_live)
-        if time_to_idle is not None:
-            request.timeToIdle = rlong(time_to_idle)
-        request.session = self.uuid
         # Raises omero.CmdError if the server answers with an error.
-        client.submit(request)
+        client.submit(UpdateSessionTimeoutRequest(self.uuid, rlong(time_to_live), rlong(time_to_idle)))
 
     def to_row(self, client: BaseClient) -> dict[str, Any]:
         """Describe this session for the client. The UUID is deliberately omitted."""
@@ -127,7 +117,7 @@ def sort_sessions(sessions: list[Session], key: str = "started", descending: boo
 
 
 def clean_description(description: Any) -> str:
-    """Validate and normalise a session description. Raises ValueError if invalid."""
+    """Validate and normalize a session description. Raises ValueError if invalid."""
     if not isinstance(description, str):
         raise ValueError("Description must be a string")
     description = description.strip()
