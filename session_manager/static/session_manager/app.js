@@ -224,8 +224,8 @@ function timeoutCell(row, field, payloadField) {
         });
         cancel.addEventListener("click", loadSessions);
         input.addEventListener("keydown", (e) => {
-            if (e.key === "Enter") { save.click(); }
-            if (e.key === "Escape") { cancel.click(); }
+            if (e.key === "Enter") { e.preventDefault(); save.click(); }
+            if (e.key === "Escape") { e.preventDefault(); cancel.click(); }
         });
 
         td.replaceChildren(fieldLine([input, " min"]), actionLine([save, cancel]));
