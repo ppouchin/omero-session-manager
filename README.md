@@ -5,7 +5,7 @@ OMERO.web app to manage your open sessions:
 - list open sessions
 - create a new session (`createUserSession`, optionally described, with optional timeouts)
 - show and edit each session's time to live and idle timeout (`UpdateSessionTimeoutRequest`;
-  the server caps values at its configured maximum and non-admins cannot disable a timeout)
+  the server caps values at its [configured maximum](https://omero.readthedocs.io/en/stable/sysadmins/config.html#omero-sessions-max-user-time-to-idle) and non-admins cannot disable a timeout)
 - describe a session (`ISession` cannot update `Session.message`, so the description is stored
   in the session input environment under `session_manager.description` via `setInput`)
 - remove selected sessions (the current one is protected)

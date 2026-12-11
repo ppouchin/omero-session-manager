@@ -18,9 +18,15 @@
             <p id="welcome"></p>
 
             <div class="toolbar">
-                <button id="create" type="button">New session</button>
-                <button id="remove-selected" type="button" disabled>Remove selected</button>
-                <button id="refresh" type="button">Refresh</button>
+                <div>
+                    <button id="create" type="button">New session</button>
+                    <button id="remove-selected" type="button" disabled>Remove selected</button>
+                    <button id="refresh" type="button">Refresh</button>
+                </div>
+                <p class="sync-disclaimer">
+                    <strong>ATTENTION:</strong> '<em>Time to live</em>' and '<em>Idle timeout</em>' are displayed correctly after the first server-side session cache synchronization.
+                    This should happen every 2 minutes with <a href="https://omero.readthedocs.io/en/stable/sysadmins/config.html#omero-sessions-sync-interval">default OMERO settings</a>. Please refresh after that initial waiting period to see the correct values.
+                </p>
             </div>
             <div id="status" class="status" role="status"></div>
             <p class="warning" role="note">
@@ -63,6 +69,14 @@
                     <button type="button" id="create-cancel">Cancel</button>
                 </p>
             </form>
+        </dialog>
+        <dialog id="ttl-warning-dialog">
+            <h2>Session would expire immediately</h2>
+            <p id="ttl-warning-text"></p>
+            <p>
+                <button type="button" id="ttl-warning-confirm" class="danger">Implement anyway</button>
+                <button type="button" id="ttl-warning-cancel">Cancel</button>
+            </p>
         </dialog>
         <script src="{% static 'session_manager/app.js' %}"></script>
     </body>
