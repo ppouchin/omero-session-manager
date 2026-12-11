@@ -24,8 +24,13 @@
                     <button id="refresh" type="button">Refresh</button>
                 </div>
                 <p class="sync-disclaimer">
-                    <strong>ATTENTION:</strong> '<em>Time to live</em>' and '<em>Idle timeout</em>' are displayed correctly after the first server-side session cache synchronization.
-                    This should happen every 2 minutes with <a href="https://omero.readthedocs.io/en/stable/sysadmins/config.html#omero-sessions-sync-interval">default OMERO settings</a>. Please refresh after that initial waiting period to see the correct values.
+                    <strong>ATTENTION:</strong> '<em>Time to live</em>' and '<em>Idle timeout</em>' are displayed
+                    correctly after the first server-side session cache synchronization.
+                    This should happen every 2 minutes with
+                    <a href="https://omero.readthedocs.io/en/stable/sysadmins/config.html#omero-sessions-sync-interval">
+                        default OMERO settings
+                    </a>.
+                    Please refresh after that initial waiting period to see the correct values.
                 </p>
             </div>
             <div id="status" class="status" role="status"></div>
@@ -50,7 +55,9 @@
                     </tr>
                 </thead>
                 <tbody id="sessions-body">
-                    <tr><td colspan="9">Loading...</td></tr>
+                    <tr>
+                        <td colspan="9">Loading...</td>
+                    </tr>
                 </tbody>
             </table>
         </main>
@@ -58,10 +65,30 @@
         <dialog id="create-dialog">
             <form method="dialog" id="create-form" autocomplete="off">
                 <h2>New session</h2>
-                <p><label>Group<br /><select id="create-group"></select></label></p>
-                <p><label>Description (optional)<br /><input type="text" id="create-description" maxlength="100" /></label></p>
-                <p><label>Time to live, minutes (optional)<br /><input type="number" id="create-ttl" min="0" step="1" /></label></p>
-                <p><label>Idle timeout, minutes (optional)<br /><input type="number" id="create-idle" min="0" step="1" /></label></p>
+                <p>
+                    <label>
+                        Group<br />
+                        <select id="create-group"></select>
+                    </label>
+                </p>
+                <p>
+                    <label>
+                        Description (optional)<br />
+                        <input type="text" id="create-description" maxlength="100" />
+                    </label>
+                </p>
+                <p>
+                    <label>
+                        Time to live (minutes, optional)<br />
+                        <input type="number" id="create-ttl" min="0" step="1" />
+                    </label>
+                </p>
+                <p>
+                    <label>
+                        Idle timeout (minutes, optional)<br />
+                        <input type="number" id="create-idle" min="0" step="1" />
+                    </label>
+                </p>
                 <p class="hint">Leave empty or 0 to use the server default. The server may cap these values.</p>
                 <div id="create-error" class="status error"></div>
                 <p>

@@ -145,7 +145,13 @@ class SessionManager:
         """Return a list of session rows for the current client."""
         return [s.to_row(self.client) for s in self.sessions]
 
-    def create_session(self, time_to_live: int = 0, time_to_idle: int = 0, group: str | None = None, description: str | None = None) -> Session:
+    def create_session(
+        self,
+        time_to_live: int = 0,
+        time_to_idle: int = 0,
+        group: str | None = None,
+        description: str | None = None
+    ) -> Session:
         """Create a new session for the current client, optionally with timeouts, group, and description.
         If time_to_live or time_to_idle is 0, the server will apply its default timeouts.
         If group is None, the current group will be used.

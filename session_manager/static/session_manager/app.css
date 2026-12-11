@@ -106,8 +106,13 @@ th, td {
     margin-bottom: 8px;
 }
 
-.status.ok { color: #1b7f3b; }
-.status.error { color: #c0392b; }
+.status.ok {
+    color: #1b7f3b;
+}
+
+.status.error {
+    color: #c0392b;
+}
 
 .warning {
     margin: 0 0 12px;

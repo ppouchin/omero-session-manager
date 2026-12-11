@@ -7,12 +7,12 @@ const bodyEl = document.getElementById("sessions-body");
 const removeBtn = document.getElementById("remove-selected");
 const selectAll = document.getElementById("select-all");
 
-function csrfToken() {
+function csrfToken () {
     const match = document.cookie.match(/(?:^|; )csrftoken=([^;]+)/);
     return match ? decodeURIComponent(match[1]) : "";
 }
 
-function setStatus(message, isError) {
+function setStatus (message, isError) {
     const el = document.getElementById("status");
     el.textContent = message || "";
     el.className = "status " + (isError ? "error" : "ok");
@@ -20,7 +20,7 @@ function setStatus(message, isError) {
 
 // An expired session makes OMERO redirect API calls to the login page (HTML, status 200).
 // The redirect target is the login URL, so reuse it and ask it to return to this page.
-function parseJson(rsp) {
+function parseJson (rsp) {
     const type = rsp.headers.get("Content-Type") || "";
     if (type.includes("application/json")) {
         return rsp.json();
@@ -34,7 +34,7 @@ function parseJson(rsp) {
     throw new Error(`Unexpected response (HTTP ${rsp.status})`);
 }
 
-function post(url, payload) {
+function post (url, payload) {
     return fetch(url, {
         method: "POST",
         credentials: "same-origin",
@@ -46,23 +46,23 @@ function post(url, payload) {
     }).then(parseJson);
 }
 
-function el(tag, props, children) {
+function el (tag, props, children) {
     const node = Object.assign(document.createElement(tag), props || {});
     (children || []).forEach((c) => node.append(c));
     return node;
 }
 
 // A value line; buttons always go on their own line below it.
-function fieldLine(children) {
+function fieldLine (children) {
     return el("div", { className: "field" }, children);
 }
 
-function actionLine(children) {
+function actionLine (children) {
     return el("div", { className: "actions" }, children);
 }
 
 // UUIDs are fetched only on demand and never kept in the DOM beyond the reveal timeout.
-function fetchUuid(id) {
+function fetchUuid (id) {
     return post(`api/sessions/${id}/uuid/`).then((data) => {
         if (!data.ok) {
             throw new Error(data.error || "Could not get UUID");
@@ -71,13 +71,13 @@ function fetchUuid(id) {
     });
 }
 
-function uuidCell(row) {
+function uuidCell (row) {
     const text = el("span", { className: "uuid", textContent: MASK });
     const showBtn = el("button", { type: "button", textContent: "Show" });
     const copyBtn = el("button", { type: "button", textContent: "Copy" });
     let timer = null;
 
-    function hide() {
+    function hide () {
         clearTimeout(timer);
         text.textContent = MASK;
         showBtn.textContent = "Show";
@@ -105,7 +105,7 @@ function uuidCell(row) {
     return el("td", {}, [fieldLine([text]), actionLine([showBtn, copyBtn])]);
 }
 
-function descriptionCell(row) {
+function descriptionCell (row) {
     const td = el("td");
     const label = el("span", { textContent: row.description || "" });
     const editBtn = el("button", { type: "button", textContent: row.description ? "Edit" : "Add description" });
@@ -144,7 +144,7 @@ function descriptionCell(row) {
     return td;
 }
 
-function formatDuration(millis) {
+function formatDuration (millis) {
     if (millis == null || millis <= 0) {
         return "none";
     }
@@ -159,12 +159,12 @@ function formatDuration(millis) {
 }
 
 // A time to live (> 0) that ends before "now" makes the server close the session right away.
-function expiresImmediately(row, field, minutes) {
+function expiresImmediately (row, field, minutes) {
     const ttl = parseFloat(minutes) * 60000;
     return field === "timeToLive" && ttl > 0 && row.started != null && row.started + ttl <= Date.now();
 }
 
-function confirmImmediateExpiry(row) {
+function confirmImmediateExpiry (row) {
     const dialog = document.getElementById("ttl-warning-dialog");
     const elapsed = formatDuration(Date.now() - row.started);
     document.getElementById("ttl-warning-text").textContent =
@@ -181,12 +181,15 @@ function confirmImmediateExpiry(row) {
         };
         confirmBtn.onclick = () => finish(true);
         cancelBtn.onclick = () => finish(false);
-        dialog.oncancel = (e) => { e.preventDefault(); finish(false); };
+        dialog.oncancel = (e) => {
+            e.preventDefault();
+            finish(false);
+        };
         dialog.showModal();
     });
 }
 
-function timeoutCell(row, field, payloadField) {
+function timeoutCell (row, field, payloadField) {
     const td = el("td");
     const editBtn = el("button", { type: "button", textContent: "Edit" });
 
@@ -224,8 +227,14 @@ function timeoutCell(row, field, payloadField) {
         });
         cancel.addEventListener("click", loadSessions);
         input.addEventListener("keydown", (e) => {
-            if (e.key === "Enter") { e.preventDefault(); save.click(); }
-            if (e.key === "Escape") { e.preventDefault(); cancel.click(); }
+            if (e.key === "Enter") {
+                e.preventDefault();
+                save.click();
+            }
+            if (e.key === "Escape") {
+                e.preventDefault();
+                cancel.click();
+            }
         });
 
         td.replaceChildren(fieldLine([input, " min"]), actionLine([save, cancel]));
@@ -236,14 +245,14 @@ function timeoutCell(row, field, payloadField) {
     return td;
 }
 
-function endsOn(row) {
+function endsOn (row) {
     if (!row.started || !(row.timeToLive > 0)) {
         return "n/a";
     }
     return new Date(row.started + row.timeToLive).toLocaleString();
 }
 
-function renderRows(rows) {
+function renderRows (rows) {
     selectAll.checked = false;
     updateRemoveButton();
     if (!rows.length) {
@@ -262,7 +271,10 @@ function renderRows(rows) {
             selectCell,
             descriptionCell(row),
             uuidCell(row),
-            el("td", { textContent: row.group || "unknown", title: row.group ? "" : "The group could not be determined for this session" }),
+            el("td", {
+                textContent: row.group || "unknown",
+                title: row.group ? "" : "The group could not be determined for this session"
+            }),
             el("td", { textContent: row.userAgent || "n/a" }),
             el("td", { textContent: row.started ? new Date(row.started).toLocaleString() : "n/a" }),
             el("td", { textContent: endsOn(row) }),
@@ -272,16 +284,16 @@ function renderRows(rows) {
     }));
 }
 
-function selectedIds() {
+function selectedIds () {
     return Array.from(bodyEl.querySelectorAll("input[type=checkbox]:checked"))
         .map((cb) => parseInt(cb.dataset.id, 10));
 }
 
-function updateRemoveButton() {
+function updateRemoveButton () {
     removeBtn.disabled = selectedIds().length === 0;
 }
 
-function loadSessions() {
+function loadSessions () {
     return fetch("api/sessions/", { credentials: "same-origin" })
         .then(parseJson)
         .then((data) => {
@@ -293,7 +305,7 @@ function loadSessions() {
         .catch((err) => setStatus(`Load error: ${err.message}`, true));
 }
 
-function removeSelected() {
+function removeSelected () {
     const ids = selectedIds();
     if (!ids.length || !confirm(`Remove ${ids.length} selected session(s)?`)) {
         return;
@@ -315,7 +327,7 @@ const createForm = document.getElementById("create-form");
 const createError = document.getElementById("create-error");
 const createGroup = document.getElementById("create-group");
 
-function loadGroups() {
+function loadGroups () {
     return fetch("api/groups/", { credentials: "same-origin" })
         .then((rsp) => rsp.json())
         .then((data) => {
@@ -335,7 +347,7 @@ function loadGroups() {
         });
 }
 
-function openCreateDialog() {
+function openCreateDialog () {
     createForm.reset();
     createError.textContent = "";
     createDialog.showModal();
@@ -345,12 +357,12 @@ function openCreateDialog() {
     });
 }
 
-function closeCreateDialog() {
+function closeCreateDialog () {
     createForm.reset();
     createDialog.close();
 }
 
-function createSession(event) {
+function createSession (event) {
     event.preventDefault();
     const submit = document.getElementById("create-submit");
     const payload = {
@@ -377,8 +389,7 @@ function createSession(event) {
 document.getElementById("create").addEventListener("click", openCreateDialog);
 document.getElementById("create-cancel").addEventListener("click", closeCreateDialog);
 createForm.addEventListener("submit", createSession);
-document.getElementById("welcome").textContent =
-    `Signed in as ${window.PARAMS.firstName} ${window.PARAMS.lastName}`;
+document.getElementById("welcome").textContent = `Signed in as ${window.PARAMS.firstName} ${window.PARAMS.lastName}`;
 document.getElementById("refresh").addEventListener("click", loadSessions);
 removeBtn.classList.add("danger");
 removeBtn.addEventListener("click", removeSelected);

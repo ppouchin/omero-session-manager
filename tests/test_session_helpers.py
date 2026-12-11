@@ -59,7 +59,7 @@ class FakeClient:
 
     @property
     def spoof(self) -> BaseClient:
-        return cast(BaseClient, self) # type: ignore
+        return cast(BaseClient, self)  # type: ignore
 
     # noinspection pep8-naming
     def getSessionId(self):
@@ -78,9 +78,7 @@ class FakeSession:
         self.timeToLive = RType(0)
         self.timeToIdle = RType(600)
         self.userAgent = RType("OMERO.web")
-        self.details = SimpleNamespace(
-            group = SimpleNamespace(name=RType(group))
-        )
+        self.details = SimpleNamespace(group=SimpleNamespace(name=RType(group)))
 
 
 class SessionHelpersTest(unittest.TestCase):
@@ -100,7 +98,7 @@ class SessionHelpersTest(unittest.TestCase):
     def test_sort(self):
         sessions = [Session(FakeSession(i, "x", started=s)) for i, s in [(1, 1000), (2, 2000), (3, 1500)]]
         self.assertEqual([s.id for s in sort_sessions(sessions)], [2, 3, 1])
-        
+
     def test_find_session(self):
         client = FakeClient("b", sessions=[FakeSession(1, "a"), FakeSession(2, "b")])
         manager = SessionManager(client.spoof)

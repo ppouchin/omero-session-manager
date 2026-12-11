@@ -192,5 +192,5 @@ def api_sessions_delete(request: HttpRequest, conn: BlitzGateway, **kwargs) -> J
         }
         for sid, err in raw_errors
     ]
-    
+
     return _json({"ok": not errors, "closed": closed, "errors": errors})
