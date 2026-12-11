@@ -1,17 +1,14 @@
 import json
+from typing import Any, Callable
 
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_GET, require_POST
-
+from omero.gateway import BlitzGateway, ExperimenterWrapper
 from omeroweb.decorators import login_required
 
-from omero.gateway import BlitzGateway, ExperimenterWrapper
-
-from typing import Any, Callable
-
-from .time_helpers import minutes_to_millis, timeout_update_millis
 from .session_helpers import SessionManager, clean_description
+from .time_helpers import minutes_to_millis, timeout_update_millis
 
 
 class BadRequest(Exception):

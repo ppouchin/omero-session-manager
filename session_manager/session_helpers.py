@@ -1,10 +1,10 @@
+from typing import Any
+
 from omero.api import ISessionPrx
 from omero.clients import BaseClient
 from omero.cmd import UpdateSessionTimeoutRequest
 from omero.model import SessionI
 from omero.rtypes import rlong, rstring
-
-from typing import Any
 
 MAX_DESCRIPTION_LENGTH = 100
 
