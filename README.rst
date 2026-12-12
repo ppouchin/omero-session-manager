@@ -4,7 +4,7 @@ Session Manager Web App
 OMERO.web app to manage your open sessions:
 
 - list open sessions
-- create a new session (``createUserSession``, optionally described, with optional timeouts)
+- create a new session (``createUserSession``, optionally described, in a group, with optional timeouts)
 - show and edit each session's time to live and idle timeout (``UpdateSessionTimeoutRequest``;
   the server caps values at its `configured maximum
   <https://omero.readthedocs.io/en/stable/sysadmins/config.html#omero-sessions-max-user-time-to-idle>`_
@@ -22,7 +22,6 @@ Install
 
 .. code-block:: bash
 
-    cd session-webapp
     pip install -e .
     omero config append omero.web.apps '"session_manager"'
 
@@ -39,11 +38,14 @@ API
      - Path
      - Purpose
    * - GET
+     - ``api/groups/``
+     - list the user's groups
+   * - GET
      - ``api/sessions/``
      - list sessions (no UUID)
    * - POST
      - ``api/sessions/create/``
-     - body ``{"description": "...", "timeToLiveMinutes": 60, "timeToIdleMinutes": 10}``
+     - body ``{"description": "...", "timeToLiveMinutes": 60, "timeToIdleMinutes": 10, "group": "..."}``
        (all optional; 0/empty = server default). No password needed:
        ``setSecurityPassword`` accepts the current session UUID
    * - POST
