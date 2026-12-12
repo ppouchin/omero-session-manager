@@ -1,0 +1,35 @@
+name: CI
+
+on: [ push, pull_request ]
+
+env:
+  ZEROC_ICE_VERSION: "3.6.5"
+  ZEROC_ICE_URL: "https://github.com/glencoesoftware/zeroc-ice-py-linux-x86_64/releases/latest/download/"
+
+jobs:
+  unittest:
+    name: Test Python ${{ matrix.python-version }}
+    strategy:
+      matrix:
+        python-version: [ "3.12" ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 #v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Compute zeroc-ice wheel tag
+        run: echo "ZEROC_ICE_TAG=cp${PYTHON_VERSION//./}" >> "$GITHUB_ENV"
+        env:
+          PYTHON_VERSION: ${{ matrix.python-version }}
+      - name: Upgrade pip
+        run: python -m pip install --upgrade pip
+      - name: Install zeroc-ice-py
+        run: pip install "${ZEROC_ICE_URL}/zeroc_ice-${ZEROC_ICE_VERSION}-${ZEROC_ICE_TAG}-${ZEROC_ICE_TAG}-manylinux_2_28_x86_64.whl"
+      - name: Install dependencies
+        run: pip install -e .
+      - name: Run tests
+        run: python -m unittest discover -s tests -p "test_*.py"
