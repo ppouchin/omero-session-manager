@@ -2,4 +2,7 @@ build
 node_modules
 .venv
 .idea
+.coverage
+coverage.xml
 *.pyc
+*.egg-info/

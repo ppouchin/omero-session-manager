@@ -1,14 +1,8 @@
-import os
-import sys
 import unittest
 from types import SimpleNamespace
 from typing import cast
 
 from omero.clients import BaseClient
-
-PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if PROJECT_ROOT not in sys.path:
-    sys.path.insert(0, PROJECT_ROOT)
 
 from session_manager.time_helpers import minutes_to_millis, timeout_update_millis
 from session_manager.session_helpers import Session, SessionManager, clean_description, sort_sessions
@@ -59,7 +53,7 @@ class FakeClient:
 
     @property
     def spoof(self) -> BaseClient:
-        return cast(BaseClient, self) # type: ignore
+        return cast(BaseClient, self)  # type: ignore
 
     # noinspection pep8-naming
     def getSessionId(self):
@@ -78,9 +72,7 @@ class FakeSession:
         self.timeToLive = RType(0)
         self.timeToIdle = RType(600)
         self.userAgent = RType("OMERO.web")
-        self.details = SimpleNamespace(
-            group = SimpleNamespace(name=RType(group))
-        )
+        self.details = SimpleNamespace(group=SimpleNamespace(name=RType(group)))
 
 
 class SessionHelpersTest(unittest.TestCase):
@@ -100,7 +92,7 @@ class SessionHelpersTest(unittest.TestCase):
     def test_sort(self):
         sessions = [Session(FakeSession(i, "x", started=s)) for i, s in [(1, 1000), (2, 2000), (3, 1500)]]
         self.assertEqual([s.id for s in sort_sessions(sessions)], [2, 3, 1])
-        
+
     def test_find_session(self):
         client = FakeClient("b", sessions=[FakeSession(1, "a"), FakeSession(2, "b")])
         manager = SessionManager(client.spoof)
@@ -116,10 +108,15 @@ class SessionHelpersTest(unittest.TestCase):
         no_group.details = SimpleNamespace(group=None)
         self.assertEqual(Session(no_group).group_name, "")
 
-    def test_get_description_error_returns_empty(self):
+    def test_get_description_error_propagates(self):
         client = FakeClient()
-        client.service.getInput = lambda uuid, key: (_ for _ in ()).throw(RuntimeError("boom"))
-        self.assertEqual(Session(FakeSession(1, "a")).get_description(client.service), "")
+
+        def fail(uuid, key):
+            raise RuntimeError("boom")
+
+        client.service.getInput = fail
+        with self.assertRaises(RuntimeError):
+            Session(FakeSession(1, "a")).get_description(client.service)
 
     def test_set_description(self):
         client = FakeClient()
@@ -128,7 +125,7 @@ class SessionHelpersTest(unittest.TestCase):
         session.set_description(client.service, "")
         (uuid, key, value), (_, _, removed) = client.service.set_input_calls
         self.assertEqual((uuid, key, value.val), ("abc", Session.DESCRIPTION_KEY, "hello"))
-        self.assertIsNone(removed)  # empty description removes the key
+        self.assertEqual(removed.val, "")  # empty description clears the description
 
     def test_set_timeouts_only_sets_given_values(self):
         client = FakeClient()

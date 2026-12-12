@@ -1,0 +1,4 @@
+include LICENSE README.rst
+recursive-include src/session_manager/static *
+recursive-include src/session_manager/templates *
+global-exclude *.pyc __pycache__

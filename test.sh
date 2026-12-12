@@ -10,7 +10,7 @@ if [ $# -ne 1 ]; then
 fi
 
 host=$1
-appdir=$(pwd)/session_manager
+appdir=$(pwd)/src/session_manager
 docker_appdir=/opt/omero/web/venv3/lib/python3.12/site-packages/session_manager
 config=$(pwd)/config.omero
 docker_config=/opt/omero/web/config/config.omero

@@ -4,8 +4,16 @@ from . import views
 
 urlpatterns = [
     re_path(r"^$", views.index, name="session_manager_index"),
-    re_path(r"^api/groups/$", views.api_groups_list, name="session_manager_groups"),
-    re_path(r"^api/sessions/$", views.api_sessions_list, name="session_manager_sessions"),
+    re_path(
+        r"^api/groups/$",
+        views.api_groups_list,
+        name="session_manager_groups"
+    ),
+    re_path(
+        r"^api/sessions/$",
+        views.api_sessions_list,
+        name="session_manager_sessions"
+    ),
     re_path(
         r"^api/sessions/create/$",
         views.api_session_create,
