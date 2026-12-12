@@ -17,20 +17,15 @@ if not version_match:
 setup(
     name="omero-session-manager",
     version=version_match.group(1),
+    python_requires=">=3.10",
+    install_requires=["omero-web>=5.28"],
     description="OMERO web app to manage user sessions",
     long_description=(Path(__file__).parent / "README.rst").read_text(encoding="utf-8"),
     long_description_content_type="text/x-rst",
-    author="Pierre Pouchin",
-    author_email="pierre.pouchin@uca.fr",
     license="GPLv2+",
     license_files=["LICENSE"],
-    packages=find_packages(exclude=["tests", "tests.*"]),
-    include_package_data=True,
-    package_data={
-        "session_manager": ["static/session_manager/*", "templates/session_manager/*"],
-    },
-    python_requires=">=3.10",
-    install_requires=["omero-web>=5.28"],
+    author="Pierre Pouchin",
+    author_email="pierre.pouchin@uca.fr",
     keywords=["omero", "session", "webapp"],
     classifiers=[
         "Development Status :: 4 - Beta",
@@ -43,4 +38,12 @@ setup(
         "Programming Language :: JavaScript",
         "Topic :: Scientific/Engineering :: Bio-Informatics",
     ],
+    include_package_data=True,
+    packages=find_packages(exclude=["tests", "tests.*"]),
+    package_data={
+        "session_manager": [
+            "static/session_manager/*",
+            "templates/session_manager/*",
+        ],
+    },
 )
