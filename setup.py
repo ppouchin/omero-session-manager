@@ -18,7 +18,7 @@ setup(
     name="omero-session-manager",
     version=version_match.group(1),
     description="OMERO web app to manage user sessions",
-    long_description=(Path(__file__).parent / "README.md").read_text(encoding="utf-8"),
+    long_description=(Path(__file__).parent / "README.rst").read_text(encoding="utf-8"),
     long_description_content_type="text/x-rst",
     author="Pierre Pouchin",
     author_email="pierre.pouchin@uca.fr",
