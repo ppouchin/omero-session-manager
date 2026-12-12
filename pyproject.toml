@@ -24,6 +24,9 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Bio-Informatics",
 ]
 
+[dependency-groups]
+test = ["pytest-cov>=7.0"]
+
 [tool.setuptools.dynamic]
 version = {attr = "session_manager.__version__"}
 
@@ -31,8 +34,7 @@ version = {attr = "session_manager.__version__"}
 include-package-data = true
 
 [tool.setuptools.packages.find]
-exclude = ["tests", "tests.*"]
-namespaces = false
+where = ["src"]
 
 [tool.setuptools.package-data]
 session_manager = [
