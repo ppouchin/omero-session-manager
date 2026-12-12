@@ -1,7 +1,7 @@
-Session Manager Web App
-=======================
+OMERO Session Manager
+=====================
 
-OMERO.web app to manage your open sessions:
+OMERO.web app to manage sessions:
 
 - list open sessions
 - create a new session (``createUserSession``, optionally described, in a group, with optional timeouts)
@@ -46,8 +46,7 @@ API
    * - POST
      - ``api/sessions/create/``
      - body ``{"description": "...", "timeToLiveMinutes": 60, "timeToIdleMinutes": 10, "group": "..."}``
-       (all optional; 0/empty = server default). No password needed:
-       ``setSecurityPassword`` accepts the current session UUID
+       (all optional; 0/empty = server default).
    * - POST
      - ``api/sessions/<id>/uuid/``
      - reveal one UUID
